@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home TV — Tesla Sign-in</title>
+<style>
+  body { margin: 0; background: #0a0d16; color: #dfe4ef; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 56px 22px; }
+  h1 { color: #fff; font-size: 26px; margin: 0 0 10px; }
+  pre { background: #141a2b; border: 1px solid #28324e; border-radius: 10px; padding: 14px; overflow-x: auto; word-break: break-all; white-space: pre-wrap; color: #ffd25a; }
+  button { background: #4a90ff; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: 600 15px inherit; cursor: pointer; }
+  .dim { color: #8b93a8; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tesla Sign-in Complete</h1>
+  <p id="msg">Checking authorization code…</p>
+  <pre id="out" style="display:none"></pre>
+  <p><button id="cp" style="display:none">Copy code</button></p>
+  <p class="dim">If you signed in on the same PC running the setup script, this page will hand the code off automatically.</p>
+</main>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var code = p.get('code'), err = p.get('error'), state = p.get('state') || '';
+  var msg = document.getElementById('msg'), out = document.getElementById('out'), cp = document.getElementById('cp');
+  if (err) { msg.textContent = 'Tesla returned an error: ' + err + (p.get('error_description') ? ' — ' + p.get('error_description') : ''); return; }
+  if (!code) { msg.textContent = 'No authorization code found in the URL.'; return; }
+  out.textContent = code; out.style.display = 'block'; cp.style.display = 'inline-block';
+  cp.onclick = function () { navigator.clipboard.writeText(code).then(function () { cp.textContent = 'Copied!'; }); };
+  msg.textContent = 'Authorization code received. Handing off to local setup script (or copy the code below):';
+  // Try handing off to local setup listener on the PC; ignore if opened from phone or script isn't listening.
+  var img = new Image();
+  img.onload = function () { msg.textContent = 'Handed off to the setup script on your PC — you can close this tab!'; };
+  img.src = 'http://127.0.0.1:8765/callback?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state);
+})();
+</script>
+</body>
+</html>
